@@ -187,7 +187,7 @@ pipeline {
                         git add -A || true
                         
                         # Commit if there are changes
-                        git commit -m "chore: CI automated build - $(date +%Y-%m-%d\ %H:%M:%S)" || echo "No changes to commit"
+                        git commit -m "chore: CI automated build)" || echo "No changes to commit"
                         
                         # Get current branch
                         BRANCH=$(git rev-parse --abbrev-ref HEAD)
