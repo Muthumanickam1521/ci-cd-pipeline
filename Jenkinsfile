@@ -31,6 +31,7 @@ pipeline {
                 sh '''
                     export PATH="$HOME/.cargo/bin:$PATH"
                     echo "Installing dependencies with UV..."
+                    export PYTHON_VERSION="3.14"
                     uv pip install --python ${PYTHON_VERSION} -r requirements.txt
                     echo "✓ Dependencies installed"
                 '''
