@@ -215,7 +215,7 @@ pipeline {
         }
     }
 
-        
+    post {
         success {
             echo '✅ Pipeline SUCCEEDED!'
             sh 'echo "Build completed at $(date)"'
