@@ -214,26 +214,7 @@ pipeline {
             }
         }
     }
-    
-    post {
-        always {
-            echo "📋 Archiving reports..."
-            
-            // Archive test results
-            junit 'test-results.xml' || true
-            
-            // Archive coverage report
-            publishHTML([
-                reportDir: 'htmlcov',
-                reportFiles: 'index.html',
-                reportName: 'Coverage Report',
-                keepAll: true
-            ]) || true
-            
-            // Archive build artifacts
-            archiveArtifacts artifacts: 'dist/**', 
-                             allowEmptyArchive: true || true
-        }
+
         
         success {
             echo '✅ Pipeline SUCCEEDED!'
