@@ -14,13 +14,24 @@ pipeline {
             }
         }
         
+        stage('Setup UV') {
+            steps {
+                sh '''
+                echo "Installing UV..."
+                curl -LsSf https://astral.sh/uv/install.sh | sh
+                export PATH="$HOME/.cargo/bin:$PATH"
+                uv --version
+                echo "✓ UV installed"
+                '''
+            }
+        }
+
         stage('Install Dependencies') {
             steps {
                 sh '''
-                    echo "Installing dependencies..."                    
-                    # For Python projects (uncomment if using pip)
-                    pip install -r requirements.txt
-                    
+                    export PATH="$HOME/.cargo/bin:$PATH"
+                    echo "Installing dependencies with UV..."
+                    uv pip install --python ${PYTHON_VERSION} -r requirements.txt
                     echo "✓ Dependencies installed"
                 '''
             }
@@ -29,8 +40,10 @@ pipeline {
         stage('Run Tests') {
             steps {
                 sh '''
+                    export PATH="$HOME/.cargo/bin:$PATH"
                     echo "Running tests..."
-                    pytest
+                    uv pip install pytest pytest-cov
+                    python -m pytest --cov=. --cov-report=xml
                     echo "✓ Tests passed"
                 '''
             }
@@ -39,8 +52,11 @@ pipeline {
         stage('Build') {
             steps {
                 sh '''
-                    echo "Building project..."
-                    echo "✓ Build successful"
+                    export PATH="$HOME/.cargo/bin:$PATH"
+                    echo "Building production artifact..."
+                    uv pip install build
+                    python -m build
+                    echo "✓ Build complete"
                 '''
             }
         }
@@ -59,7 +75,7 @@ pipeline {
                         git commit -m "chore: automated CI changes $(date +%Y-%m-%d)" || echo "No changes to commit"
                         
                         # Push to remote (requires SSH key configured)
-                        git push origin HEAD:main || git push origin HEAD:master
+                        git push origin main || git push origin master
                     '''
                 }
             }
